@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CosmicZoom - NASA Imagery Viewer</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-content">
+          <div class="logo">
+            <h1>🌌 CosmicZoom</h1>
+            <span class="tagline">NASA Imagery Explorer</span>
+          </div>
+          <div class="header-controls">
+            <button class="btn btn--secondary" id="fullscreenBtn">
+              <span>🔍</span> Fullscreen
+            </button>
+            <button class="btn btn--secondary" id="compareBtn">
+              <span>⚖️</span> Compare
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Layout -->
+      <div class="main-layout">
+        <!-- Control Panel -->
+        <aside class="control-panel" id="controlPanel">
+          <button class="panel-toggle" id="panelToggle">
+            <span>◀</span>
+          </button>
+
+          <div class="panel-content">
+            <!-- Custom Image URL -->
+            <section class="control-section">
+              <h3>Custom Image</h3>
+              <div class="custom-image-input">
+                <div class="form-group">
+                  <label class="form-label">Image URL</label>
+                  <input
+                    type="url"
+                    class="form-control"
+                    id="imageUrlInput"
+                    placeholder="Paste image URL here..."
+                  />
+                </div>
+                <button
+                  class="btn btn--primary btn--full-width"
+                  id="loadImageBtn"
+                >
+                  Load Image
+                </button>
+              </div>
+            </section>
+
+            <!-- Dataset Selection -->
+            <section class="control-section">
+              <h3>Dataset Selection</h3>
+              <select class="form-control" id="datasetSelect">
+                <option value="">Select Dataset...</option>
+              </select>
+              <div class="dataset-info" id="datasetInfo">
+                <div class="info-item">
+                  <span class="info-label">Sensor:</span>
+                  <span class="info-value" id="sensorInfo">-</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Resolution:</span>
+                  <span class="info-value" id="resolutionInfo">-</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Date:</span>
+                  <span class="info-value" id="dateInfo">-</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Layer Controls -->
+            <section class="control-section">
+              <h3>Image Layers</h3>
+              <div class="layer-controls" id="layerControls">
+                <!-- Layer toggles will be populated by JS -->
+              </div>
+            </section>
+
+            <!-- Coordinate Navigation -->
+            <section class="control-section">
+              <h3>Navigation</h3>
+              <div class="coordinate-input">
+                <div class="form-group">
+                  <label class="form-label">Latitude</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="latInput"
+                    placeholder="36.1069"
+                    step="any"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Longitude</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="lngInput"
+                    placeholder="-112.1129"
+                    step="any"
+                  />
+                </div>
+                <button
+                  class="btn btn--primary btn--full-width"
+                  id="navigateBtn"
+                >
+                  Go to Location
+                </button>
+              </div>
+
+              <div class="quick-locations">
+                <label class="form-label">Quick Locations</label>
+                <select class="form-control" id="quickLocationSelect">
+                  <option value="">Select location...</option>
+                </select>
+              </div>
+            </section>
+
+            <!-- Search -->
+            <section class="control-section">
+              <h3>NASA Image Search</h3>
+              <input
+                type="text"
+                class="form-control"
+                id="featureSearch"
+                placeholder="Search NASA images (e.g., Mars, Jupiter, nebula)..."
+              />
+              <button
+                class="btn btn--secondary btn--full-width mt-8"
+                id="searchBtn"
+              >
+                🔍 Search NASA Library
+              </button>
+              <p class="search-help">
+                Search NASA's image and video library for space imagery,
+                planetary features, and astronomical objects.
+              </p>
+            </section>
+
+            <!-- Tools -->
+            <section class="control-section">
+              <h3>Tools</h3>
+              <div class="tool-buttons">
+                <button
+                  class="btn btn--outline tool-btn"
+                  id="measureTool"
+                  data-tool="measure"
+                >
+                  <span>📏</span> Measure
+                </button>
+                <button
+                  class="btn btn--outline tool-btn"
+                  id="annotationTool"
+                  data-tool="annotate"
+                >
+                  <span>📝</span> Annotate
+                </button>
+                <button
+                  class="btn btn--outline tool-btn"
+                  id="pixelTool"
+                  data-tool="pixel"
+                >
+                  <span>🎯</span> Pixel Info
+                </button>
+              </div>
+            </section>
+
+            <!-- Export Options -->
+            <section class="control-section">
+              <h3>Export</h3>
+              <div class="export-buttons">
+                <button class="btn btn--secondary btn--sm" id="exportGeoJSON">
+                  Export GeoJSON
+                </button>
+                <button class="btn btn--secondary btn--sm" id="exportPNG">
+                  Export PNG
+                </button>
+              </div>
+            </section>
+          </div>
+        </aside>
+
+        <!-- Main Viewer Area -->
+        <main class="viewer-area">
+          <div class="viewer-container" id="viewerContainer">
+            <!-- Zoom Controls -->
+            <div class="zoom-controls">
+              <button class="zoom-btn" id="zoomInBtn">+</button>
+              <div class="zoom-indicator">
+                <span id="zoomLevel">100%</span>
+              </div>
+              <button class="zoom-btn" id="zoomOutBtn">-</button>
+              <button class="zoom-btn" id="resetZoomBtn">⌂</button>
+            </div>
+
+            <!-- Image Viewer -->
+            <div class="image-viewer" id="imageViewer">
+              <div class="image-container" id="imageContainer">
+                <img
+                  id="mainImage"
+                  src="https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?w=2000&h=1500&fit=crop"
+                  alt="Sample Space Image"
+                  class="viewer-image"
+                />
+                <!-- Annotations overlay -->
+                <div class="annotations-overlay" id="annotationsOverlay"></div>
+              </div>
+            </div>
+
+            <!-- Coordinate Display -->
+            <div class="coordinate-display" id="coordinateDisplay">
+              <span id="mouseCoordinates">Lat: 0.0000, Lng: 0.0000</span>
+            </div>
+          </div>
+
+          <!-- Compare Mode (Hidden by default) -->
+          <div class="compare-container hidden" id="compareContainer">
+            <div class="compare-viewer">
+              <div class="image-viewer">
+                <div class="image-container">
+                  <img
+                    id="compareImage"
+                    src="https://images.unsplash.com/photo-1454391304352-2bf4678b1a7a?w=2000&h=1500&fit=crop"
+                    alt="Compare Image"
+                    class="viewer-image"
+                  />
+                </div>
+              </div>
+              <div class="compare-label">Compare View</div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Modals -->
+      <!-- Pixel Info Modal -->
+      <div class="modal hidden" id="pixelInfoModal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>Pixel Information</h3>
+            <button class="modal-close" data-modal="pixelInfoModal">
+              &times;
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="pixel-info">
+              <div class="info-item">
+                <span class="info-label">Coordinates:</span>
+                <span class="info-value" id="pixelCoords">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">RGB Values:</span>
+                <span class="info-value" id="pixelRGB">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Elevation:</span>
+                <span class="info-value" id="pixelElevation">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Temperature:</span>
+                <span class="info-value" id="pixelTemp">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Indicator -->
+      <div class="loading-indicator hidden" id="loadingIndicator">
+        <div class="loader"></div>
+        <span>Loading imagery...</span>
+      </div>
+
+      <!-- Toast Notifications -->
+      <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
